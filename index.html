@@ -1,0 +1,208 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anime Slot Pro</title>
+
+<style>
+body{
+    margin:0;
+    background:#0d0d0d;
+    font-family:Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+}
+
+.machine{
+    background:linear-gradient(#1a1a1a,#000);
+    padding:20px;
+    border-radius:20px;
+    box-shadow:0 0 25px gold;
+    text-align:center;
+    width:95%;
+    max-width:450px;
+}
+
+h1{
+    color:gold;
+}
+
+.balance{
+    margin:10px 0;
+    font-size:18px;
+}
+
+.slots{
+    display:flex;
+    gap:8px;
+    background:#000;
+    padding:10px;
+    border:4px solid gold;
+    border-radius:10px;
+}
+
+.reel{
+    width:100%;
+    height:240px;
+    overflow:hidden;
+    border-radius:10px;
+    border:2px solid #555;
+    background:#111;
+    position:relative;
+}
+
+.reel img{
+    width:100%;
+    height:80px;
+    object-fit:cover;
+}
+
+button{
+    margin-top:10px;
+    padding:12px;
+    width:100%;
+    font-size:16px;
+    background:gold;
+    border:none;
+    border-radius:8px;
+    font-weight:bold;
+}
+
+button:active{
+    background:orange;
+}
+
+.controls{
+    display:flex;
+    gap:10px;
+}
+
+#result{
+    margin-top:10px;
+    font-size:18px;
+    height:25px;
+}
+</style>
+</head>
+<body>
+
+<div class="machine">
+    <h1>🎰 Anime Slot PRO</h1>
+
+    <div class="balance">
+        💰 Moedas: <span id="coins">100</span>
+    </div>
+
+    <div class="balance">
+        🎲 Aposta: <span id="bet">10</span>
+    </div>
+
+    <div class="controls">
+        <button onclick="changeBet(-10)">-</button>
+        <button onclick="changeBet(10)">+</button>
+    </div>
+
+    <div class="slots">
+        <div class="reel" id="reel1"></div>
+        <div class="reel" id="reel2"></div>
+        <div class="reel" id="reel3"></div>
+    </div>
+
+    <button onclick="spin()">GIRAR</button>
+
+    <div id="result"></div>
+</div>
+
+<audio id="spinSound" src="spin.mp3"></audio>
+<audio id="winSound" src="win.mp3"></audio>
+
+<script>
+const images = ["anime1.png","anime2.png","anime3.png"];
+let coins = 100;
+let bet = 10;
+let spinning = false;
+
+function updateUI(){
+    document.getElementById("coins").innerText = coins;
+    document.getElementById("bet").innerText = bet;
+}
+
+function changeBet(value){
+    bet += value;
+    if(bet < 10) bet = 10;
+    if(bet > 50) bet = 50;
+    updateUI();
+}
+
+function randomImage(){
+    return images[Math.floor(Math.random()*images.length)];
+}
+
+function spin(){
+    if(spinning) return;
+    if(coins < bet){
+        document.getElementById("result").innerText = "Sem moedas!";
+        return;
+    }
+
+    spinning = true;
+    coins -= bet;
+    updateUI();
+    document.getElementById("result").innerText = "";
+
+    document.getElementById("spinSound").play();
+
+    animateReel("reel1", 800);
+    animateReel("reel2", 1200);
+    animateReel("reel3", 1600);
+
+    setTimeout(checkWin, 1700);
+}
+
+function animateReel(id, duration){
+    const reel = document.getElementById(id);
+    let interval = setInterval(()=>{
+        reel.innerHTML = "";
+        for(let i=0;i<3;i++){
+            let img = document.createElement("img");
+            img.src = randomImage();
+            reel.appendChild(img);
+        }
+    },100);
+
+    setTimeout(()=>{
+        clearInterval(interval);
+    },duration);
+}
+
+function checkWin(){
+    const r1 = document.getElementById("reel1").children[1].src;
+    const r2 = document.getElementById("reel2").children[1].src;
+    const r3 = document.getElementById("reel3").children[1].src;
+
+    if(r1 === r2 && r2 === r3){
+        let prize = bet * 5;
+        coins += prize;
+        document.getElementById("result").innerText = "🔥 JACKPOT! +" + prize;
+        document.getElementById("winSound").play();
+    }else if(r1 === r2 || r2 === r3 || r1 === r3){
+        let prize = bet * 2;
+        coins += prize;
+        document.getElementById("result").innerText = "✨ Quase! +" + prize;
+    }else{
+        document.getElementById("result").innerText = "Tente novamente!";
+    }
+
+    updateUI();
+    spinning = false;
+}
+
+updateUI();
+</script>
+
+</body>
+</html>
